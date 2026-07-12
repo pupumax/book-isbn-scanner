@@ -7,6 +7,8 @@ const isbnInput = document.getElementById("isbn");
 const status = document.getElementById("status");
 const startButton = document.getElementById("startButton");
 const stopButton = document.getElementById("stopButton");
+const registerButton =
+  document.getElementById("registerButton");
 
 
 // ========================================
