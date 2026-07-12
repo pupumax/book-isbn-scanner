@@ -11,6 +11,8 @@ const registerButton =
   document.getElementById("registerButton");
 const ownershipButton =
   document.getElementById("ownershipButton");
+const considerationButton =
+  document.getElementById("considerationButton");
 
 
 // ========================================
@@ -221,6 +223,65 @@ async function registerOwnership() {
     registerButton.disabled = false;
   }
 }
+
+// ========================================
+// 購入候補登録
+// ========================================
+
+async function registerConsideration() {
+  const isbn = normalizeIsbn(isbnInput.value);
+
+  if (!isIsbn13(isbn)) {
+    status.textContent =
+      "978または979で始まる13桁のISBNを入力してください。";
+    return;
+  }
+
+  ownershipButton.disabled = true;
+  registerButton.disabled = true;
+
+  status.textContent =
+    "購入候補として登録しています…";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        isbn,
+        destination: "considration"
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`通信エラー：${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!result.ok) {
+      throw new Error(
+        result.message || "購入候補の登録に失敗しました。"
+      );
+    }
+
+    status.textContent = result.message;
+
+  } catch (error) {
+    console.error(error);
+
+    status.textContent =
+      `登録に失敗しました：${error.message}`;
+
+  } finally {
+    considerationButton.disabled = false;
+    ownershipButton.disabled = false;
+    registerButton.disabled = false;
+  }
+}
+
 // ========================================
 // イベント登録
 // ========================================
@@ -232,7 +293,10 @@ registerButton.addEventListener("click", registerBook);
 
 ownershipButton.addEventListener("click", registerOwnership);
 
+considerationButton.addEventListener("click",registerConsideration);
+
 window.addEventListener("pagehide", stopScanner);
+
 
 // ========================================
 // 外部接続設定
