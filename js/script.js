@@ -113,6 +113,55 @@ function stopScanner() {
   startButton.disabled = false;
 }
 
+// ========================================
+// Books登録
+// ========================================
+
+async function registerBook() {
+  const isbn = normalizeIsbn(isbnInput.value);
+
+  if (!isIsbn13(isbn)) {
+    status.textContent =
+      "978または979で始まる13桁のISBNを入力してください。";
+    return;
+  }
+
+  registerButton.disabled = true;
+  status.textContent = "Booksへ登録しています…";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({ isbn })
+    });
+
+    if (!response.ok) {
+      throw new Error(`通信エラー：${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!result.ok) {
+      throw new Error(
+        result.message || "登録に失敗しました。"
+      );
+    }
+
+    status.textContent = result.message;
+
+  } catch (error) {
+    console.error(error);
+
+    status.textContent =
+      `登録に失敗しました：${error.message}`;
+
+  } finally {
+    registerButton.disabled = false;
+  }
+}
 
 // ========================================
 // イベント登録
@@ -120,8 +169,16 @@ function stopScanner() {
 
 startButton.addEventListener("click", startScanner);
 stopButton.addEventListener("click", stopScanner);
+registerButton.addEventListener("click", registerBook);
 
 window.addEventListener("pagehide", stopScanner);
+
+// ========================================
+// 外部接続設定
+// ========================================
+
+const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbxL2_q_EDVcry7aS184o1MDsm8gbhUCq40dudjXQqGYwU4l08OmxA56TAgbK8wMZOcM/exec";
 
 // ========================================
 // Books登録
