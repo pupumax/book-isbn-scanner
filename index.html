@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
   <title>ISBNスキャナー</title>
-
+cript
   <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 
   <style>
@@ -76,7 +76,9 @@
     maxlength="13"
     placeholder="978XXXXXXXXXX"
   >
-
+　<button id="registerButton" type="button">
+  　Booksに登録
+　</button>
   <p id="status"></p>
 
   <script>
@@ -85,9 +87,12 @@
     const status = document.getElementById("status");
     const startButton = document.getElementById("startButton");
     const stopButton = document.getElementById("stopButton");
-
+    const registerButton =
+      document.getElementById("registerButton");
     let controls = null;
     let lastValue = "";
+    const SCRIPT_URL =
+       "https://script.google.com/macros/s/AKfycbxL2_q_EDVcry7aS184o1MDsm8gbhUCq40dudjXQqGYwU4l08OmxA56TAgbK8wMZOcM/exec";
 
     function normalizeIsbn(value) {
       return String(value || "").replace(/\D/g, "");
