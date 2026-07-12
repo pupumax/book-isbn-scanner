@@ -229,6 +229,7 @@ async function registerOwnership() {
 startButton.addEventListener("click", startScanner);
 stopButton.addEventListener("click", stopScanner);
 registerButton.addEventListener("click", registerBook);
+ownershipButton.addEventListener("click", registerOwnership);
 
 window.addEventListener("pagehide", stopScanner);
 
