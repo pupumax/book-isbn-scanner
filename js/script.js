@@ -182,7 +182,7 @@ async function registerOwnership() {
   registerButton.disabled = true;
 
   status.textContent =
-    "Booksと所蔵情報を登録しています…";
+    "所蔵本として登録しています…";
 
   try {
     const response = await fetch(SCRIPT_URL, {
@@ -221,14 +221,15 @@ async function registerOwnership() {
     registerButton.disabled = false;
   }
 }
-
 // ========================================
 // イベント登録
 // ========================================
 
 startButton.addEventListener("click", startScanner);
 stopButton.addEventListener("click", stopScanner);
+
 registerButton.addEventListener("click", registerBook);
+
 ownershipButton.addEventListener("click", registerOwnership);
 
 window.addEventListener("pagehide", stopScanner);
