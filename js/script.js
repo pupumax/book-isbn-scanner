@@ -178,7 +178,7 @@ window.addEventListener("pagehide", stopScanner);
 // ========================================
 
 const SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbx8hE9jSjfIOxVkZvxX_B2wqkeWvBu1ADmyBfm8TzrfrVkBnMZgvcOsSaCwhJwsjuHa/exec";
+  "https://script.google.com/macros/s/AKfycbz92jbA8Fphh4NEmNoOnYPtNe0AulYHbfKyemKDG2rxlTQFxwyvZ3iM6tfTfoPEKgY/exec";
 
 // ========================================
 // Books登録
