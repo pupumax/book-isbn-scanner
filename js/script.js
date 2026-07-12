@@ -166,6 +166,63 @@ async function registerBook() {
 }
 
 // ========================================
+// 所蔵本登録
+// ========================================
+
+async function registerOwnership() {
+  const isbn = normalizeIsbn(isbnInput.value);
+
+  if (!isIsbn13(isbn)) {
+    status.textContent =
+      "978または979で始まる13桁のISBNを入力してください。";
+    return;
+  }
+
+  ownershipButton.disabled = true;
+  registerButton.disabled = true;
+
+  status.textContent =
+    "Booksと所蔵情報を登録しています…";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        isbn,
+        destination: "ownership"
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`通信エラー：${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!result.ok) {
+      throw new Error(
+        result.message || "所蔵登録に失敗しました。"
+      );
+    }
+
+    status.textContent = result.message;
+
+  } catch (error) {
+    console.error(error);
+
+    status.textContent =
+      `登録に失敗しました：${error.message}`;
+
+  } finally {
+    ownershipButton.disabled = false;
+    registerButton.disabled = false;
+  }
+}
+
+// ========================================
 // イベント登録
 // ========================================
 
