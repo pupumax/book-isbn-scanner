@@ -9,6 +9,8 @@ const startButton = document.getElementById("startButton");
 const stopButton = document.getElementById("stopButton");
 const registerButton =
   document.getElementById("registerButton");
+const ownershipButton =
+  document.getElementById("ownershipButton");
 
 
 // ========================================
