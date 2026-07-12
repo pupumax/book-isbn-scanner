@@ -1,8 +1,178 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+  <title>ISBNスキャナー</title>
+
+  <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+
+  <style>
+    body {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px;
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+    }
+
+    video {
+      width: 100%;
+      min-height: 260px;
+      background: #111;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    input,
+    button {
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      font-size: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    #status {
+      min-height: 1.6em;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
 <body>
+  <h1>ISBNスキャナー</h1>
 
-<h1>こんにちは！</h1>
+  <p>
+    本の裏表紙にある、978または979で始まるバーコードを映してください。
+  </p>
 
+  <video id="preview" playsinline></video>
+
+  <button id="startButton" type="button">
+    カメラを起動
+  </button>
+
+  <button id="stopButton" type="button" disabled>
+    カメラを停止
+  </button>
+
+  <label for="isbn">読み取ったISBN</label>
+  <input
+    id="isbn"
+    type="text"
+    inputmode="numeric"
+    maxlength="13"
+    placeholder="978XXXXXXXXXX"
+  >
+
+  <p id="status"></p>
+
+  <script>
+    const preview = document.getElementById("preview");
+    const isbnInput = document.getElementById("isbn");
+    const status = document.getElementById("status");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+
+    let controls = null;
+    let lastValue = "";
+
+    function normalizeIsbn(value) {
+      return String(value || "").replace(/\D/g, "");
+    }
+
+    function isIsbn13(value) {
+      return (
+        value.length === 13 &&
+        (value.startsWith("978") || value.startsWith("979"))
+      );
+    }
+
+    async function startScanner() {
+      startButton.disabled = true;
+      status.textContent = "カメラを起動しています…";
+
+      try {
+        const reader = new ZXingBrowser.BrowserMultiFormatReader();
+
+        const devices =
+          await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
+
+        if (devices.length === 0) {
+          throw new Error("利用できるカメラがありません。");
+        }
+
+        const rearCamera =
+          devices.find(device =>
+            /back|rear|environment|背面/i.test(device.label)
+          ) || devices[devices.length - 1];
+
+        controls = await reader.decodeFromVideoDevice(
+          rearCamera.deviceId,
+          preview,
+          (result) => {
+            if (!result) {
+              return;
+            }
+
+            const value = normalizeIsbn(result.getText());
+
+            if (value === lastValue) {
+              return;
+            }
+
+            lastValue = value;
+
+            if (!isIsbn13(value)) {
+              status.textContent =
+                `ISBNではないコードを読み取りました：${value}`;
+              return;
+            }
+
+            isbnInput.value = value;
+            status.textContent = `ISBNを読み取りました：${value}`;
+
+            stopScanner();
+          }
+        );
+
+        stopButton.disabled = false;
+        status.textContent =
+          "バーコード全体が画面中央に入るように映してください。";
+      } catch (error) {
+        console.error(error);
+        status.textContent =
+          "カメラを起動できませんでした。ブラウザのカメラ許可を確認してください。";
+        startButton.disabled = false;
+      }
+    }
+
+    function stopScanner() {
+      if (controls) {
+        controls.stop();
+        controls = null;
+      }
+
+      stopButton.disabled = true;
+      startButton.disabled = false;
+    }
+
+    startButton.addEventListener("click", startScanner);
+    stopButton.addEventListener("click", stopScanner);
+
+    window.addEventListener("pagehide", stopScanner);
+  </script>
 </body>
 </html>
