@@ -18,7 +18,13 @@ const considerationButton =
 // URL情報
 // ========================================
 const APPSHEET_URL =
-  "https://www.appsheet.com/start/xxxxxxxxxxxxxxxx";
+  "https://www.appsheet.com/start/365bc78e-b5a9-46f5-bba3-b49bf63a9a2e";
+document
+  .getElementById("back-to-app")
+  .addEventListener("click", () => {
+
+    window.location.href = APPSHEET_URL;
+  });
 
 
 // ========================================
