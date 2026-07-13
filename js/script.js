@@ -14,6 +14,12 @@ const ownershipButton =
 const considerationButton =
   document.getElementById("considerationButton");
 
+// ========================================
+// URL情報
+// ========================================
+const APPSHEET_URL =
+  "https://www.appsheet.com/start/xxxxxxxxxxxxxxxx";
+
 
 // ========================================
 // 状態管理
