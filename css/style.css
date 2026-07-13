@@ -35,3 +35,7 @@ button {
   min-height: 1.6em;
   margin-top: 12px;
 }
+
+#back-to-app{
+  display:none;
+}
