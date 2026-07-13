@@ -251,7 +251,7 @@ async function registerConsideration() {
       },
       body: JSON.stringify({
         isbn,
-        destination: "considration"
+        destination: "consideration"
       })
     });
 
